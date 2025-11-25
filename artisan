@@ -1,0 +1,30 @@
+#!/usr/bin/env php
+<?php
+
+use Illuminate\Foundation\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+define('LARAVEL_START', microtime(true));
+
+// Ensure bootstrap cache directory and files exist BEFORE Laravel boots
+$bootstrapCache = __DIR__.'/bootstrap/cache';
+if (!is_dir($bootstrapCache)) {
+    mkdir($bootstrapCache, 0755, true);
+}
+if (!file_exists($bootstrapCache.'/packages.php')) {
+    file_put_contents($bootstrapCache.'/packages.php', '<?php return [];');
+}
+if (!file_exists($bootstrapCache.'/services.php')) {
+    file_put_contents($bootstrapCache.'/services.php', '<?php return [];');
+}
+
+// Register the Composer autoloader...
+require __DIR__.'/vendor/autoload.php';
+
+// Bootstrap Laravel and handle the command...
+/** @var Application $app */
+$app = require_once __DIR__.'/bootstrap/app.php';
+
+$status = $app->handleCommand(new ArgvInput);
+
+exit($status);
